@@ -1,34 +1,21 @@
-"""
-Program 4: Cuckoo Search - cheapest open-top water tank
-Tank volume = 8 cubic metres. Choose length x and width y so that the
-sheet metal area is minimum.  Height h = 8 / (x * y).
-Structure follows the CS of EvoloPy (Faris et al., 2016), based on
-Yang and Deb (2009): Levy flights (get_cuckoos), replacement of nests
-(get_best_nest) and abandoning nests with probability pa (empty_nests).
-"""
 import math
 import random
 import numpy as np
+print("Name: Pracheth Vikas Nayak   USN: 1BF24CS220")
 
-# ---------- Step 1: Define the problem ----------
 VOLUME = 8.0
-
 
 def tank_area(nest):
     x, y = nest
     h = VOLUME / (x * y)
-    return x * y + 2 * h * (x + y)           # base + four sides (open top)
+    return x * y + 2 * h * (x + y)
 
-
-# ---------- Step 2: Initialize parameters ----------
 N_NESTS = 15
-PA = 0.25                 # probability of discovery of an alien egg
+PA = 0.25
 ITERATIONS = 100
 DIM = 2
-LB, UB = 0.5, 6.0         # allowed range for x and y (metres)
+LB, UB = 0.5, 6.0
 
-
-# ---------- Step 5: Generate new solutions via Levy flights ----------
 def get_cuckoos(nest, best):
     new_nest = np.array(nest)
     beta = 3 / 2
@@ -39,14 +26,12 @@ def get_cuckoos(nest, best):
         s = nest[j, :]
         u = np.random.randn(DIM) * sigma
         v = np.random.randn(DIM)
-        step = u / abs(v) ** (1 / beta)            # Levy flight step
+        step = u / abs(v) ** (1 / beta)
         step_size = 0.01 * (step * (s - best))
         s = s + step_size * np.random.randn(DIM)
         new_nest[j, :] = np.clip(s, LB, UB)
     return new_nest
 
-
-# ---------- Step 4: Evaluate fitness / keep better nests ----------
 def get_best_nest(nest, new_nest, fitness):
     temp_nest = np.copy(nest)
     for j in range(N_NESTS):
@@ -57,23 +42,19 @@ def get_best_nest(nest, new_nest, fitness):
     k = np.argmin(fitness)
     return fitness[k], temp_nest[k, :], temp_nest, fitness
 
-
-# ---------- Step 6: Abandon worst nests ----------
 def empty_nests(nest):
     k = np.random.uniform(0, 1, (N_NESTS, DIM)) > PA
     step_size = random.random() * (nest[np.random.permutation(N_NESTS), :]
                                    - nest[np.random.permutation(N_NESTS), :])
     return nest + step_size * k
 
-
 def cuckoo_search():
-    # ---------- Step 3: Initialize population ----------
+
     nest = np.random.uniform(LB, UB, (N_NESTS, DIM))
     new_nest = np.copy(nest)
     fitness = np.full(N_NESTS, np.inf)
     f_min, best_nest, nest, fitness = get_best_nest(nest, new_nest, fitness)
 
-    # ---------- Step 7: Iterate ----------
     for it in range(ITERATIONS):
         new_nest = get_cuckoos(nest, best_nest)
         f_new, best, nest, fitness = get_best_nest(nest, new_nest, fitness)
@@ -89,8 +70,6 @@ def cuckoo_search():
 
     return best_nest, f_min
 
-
-# ---------- Step 8: Output the best solution ----------
 if __name__ == "__main__":
     best, area = cuckoo_search()
     x, y = best

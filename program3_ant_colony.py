@@ -1,14 +1,7 @@
-"""
-Program 3: Ant Colony Optimization - shortest sightseeing route (TSP)
-A tourist starts at the Fort, visits 4 other spots once each and returns.
-Structure follows the Ant System of Dorigo, Maniezzo and Colorni (1996),
-as in the open-source Python implementation by X. Ma (ant_system.py):
-roulette-wheel path construction, evaporation, deposit of Q / length.
-"""
 import math
 import random
+print("Name: Pracheth Vikas Nayak   USN: 1BF24CS220")
 
-# ---------- Step 1: Define the problem ----------
 NAMES = ["Fort", "Museum", "Waterfall", "Temple", "Lake"]
 COORD_X = [0, 4, 6, 3, 0]
 COORD_Y = [0, 0, 3, 5, 4]
@@ -17,18 +10,15 @@ N = len(NAMES)
 DIS = [[math.hypot(COORD_X[i] - COORD_X[j], COORD_Y[i] - COORD_Y[j])
         for j in range(N)] for i in range(N)]
 
-# ---------- Step 2: Initialize parameters ----------
-POP = 10             # number of ants
-ALPHA = 1            # importance of pheromone
-BETA = 5             # importance of heuristic (1 / distance)
-RHO = 0.1            # evaporation rate
-Q = 10               # pheromone constant
+POP = 10
+ALPHA = 1
+BETA = 5
+RHO = 0.1
+Q = 10
 ITERATIONS = 50
-
 
 def path_length(path):
     return sum(DIS[path[i]][path[i + 1]] for i in range(len(path) - 1))
-
 
 def roulette(pooling):
     total = sum(pooling)
@@ -40,10 +30,8 @@ def roulette(pooling):
             return i
     return len(pooling) - 1
 
-
-# ---------- Step 3: Construct solutions ----------
 def construct_path(pheromone):
-    path = [0]                                   # start at the Fort
+    path = [0]
     current = 0
     unvisited = list(range(1, N))
     for _ in range(N - 1):
@@ -52,15 +40,13 @@ def construct_path(pheromone):
         idx = roulette(pooling)
         current = unvisited.pop(idx)
         path.append(current)
-    path.append(0)                               # return to the Fort
+    path.append(0)
     return path
-
 
 def ant_colony():
     pheromone = [[1.0] * N for _ in range(N)]
     best_path, best_length = None, float("inf")
 
-    # ---------- Step 5: Iterate ----------
     for it in range(1, ITERATIONS + 1):
         paths, lengths = [], []
         for _ in range(POP):
@@ -71,10 +57,9 @@ def ant_colony():
             best_length = min(lengths)
             best_path = paths[lengths.index(best_length)]
 
-        # ---------- Step 4: Update pheromones ----------
         for i in range(N):
             for j in range(N):
-                pheromone[i][j] *= (1 - RHO)             # evaporation
+                pheromone[i][j] *= (1 - RHO)
         for p, length in zip(paths, lengths):
             delta = Q / length
             for k in range(N):
@@ -87,8 +72,6 @@ def ant_colony():
 
     return best_path, best_length
 
-
-# ---------- Step 6: Output the best solution ----------
 if __name__ == "__main__":
     path, length = ant_colony()
     print("\nBest route:", " -> ".join(NAMES[i] for i in path))
